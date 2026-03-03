@@ -1,0 +1,59 @@
+name: Build Downloadable Zips
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-zips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create download zips
+        run: |
+          mkdir -p dist
+
+          # Full repo zip
+          zip -r dist/islamic-finance-domain-agents-full.zip \
+            skills/ exercises/ workflow-recipes/ references/ README.md LICENSE \
+            -x '*.git*'
+
+          # Skills only
+          zip -r dist/islamic-finance-domain-agents-skills-only.zip skills/ -x '*.git*'
+
+          # Exercise data
+          zip -r dist/islamic-finance-domain-agents-exercise-data.zip exercises/ -x '*.git*'
+
+          # Workflow recipes
+          zip -r dist/islamic-finance-domain-agents-workflow-recipes.zip workflow-recipes/ -x '*.git*'
+
+          # References
+          zip -r dist/islamic-finance-domain-agents-references.zip references/ -x '*.git*'
+
+          ls -lh dist/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          body: |
+            ## Chapter 20 Companion Materials
+
+            | File | Contents | For |
+            |------|----------|-----|
+            | `islamic-finance-domain-agents-full.zip` | Everything | Complete setup |
+            | `islamic-finance-domain-agents-skills-only.zip` | 26 SKILL.md files + router | Lessons 3-17 |
+            | `islamic-finance-domain-agents-exercise-data.zip` | 14 exercise scenario files | Exercises 1-13 |
+            | `islamic-finance-domain-agents-workflow-recipes.zip` | 4 scheduled task configs | Exercise 14 |
+            | `islamic-finance-domain-agents-references.zip` | Standards map + AAOIFI FAS table | Lessons 2-17 |
+
+            ### Quick Start
+            1. Download `islamic-finance-domain-agents-full.zip`
+            2. Unzip into your project
+            3. Follow Exercise 14 (Lesson 17) for full deployment
